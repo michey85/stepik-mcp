@@ -1,3 +1,5 @@
+import { assertNothingLost } from '../fullUpdate.js';
+
 const STEP_SOURCES_URL = 'https://stepik.org/api/step-sources';
 
 export interface StepSource {
@@ -15,9 +17,15 @@ export interface RawStepSource {
   lesson: number;
   position: number;
   cost: number;
+  is_solutions_unlocked: boolean;
+  solutions_unlocked_attempts: number;
+  has_submissions_restrictions: boolean;
+  max_submissions_count: number;
   block: {
     name: string;
     text: string;
+    video: unknown;
+    subtitles: unknown;
     source: Record<string, any>;
     feedback_correct?: string;
     feedback_wrong?: string;
@@ -92,14 +100,88 @@ export async function createStepSource(
   }))!;
 }
 
+/** WriteStepSourceSerializer in the API docs (without `block`), plus `lesson` */
+const STEP_WRITABLE_FIELDS = [
+  'lesson',
+  'position',
+  'cost',
+  'is_solutions_unlocked',
+  'solutions_unlocked_attempts',
+  'has_submissions_restrictions',
+  'max_submissions_count',
+] as const;
+
+/** WriteBlockEditSerializer in the API docs */
+const BLOCK_WRITABLE_FIELDS = [
+  'name',
+  'text',
+  'video',
+  'source',
+  'subtitles',
+  'feedback_correct',
+  'feedback_wrong',
+] as const;
+
+export interface StepSourceChanges {
+  position?: number;
+  cost?: number;
+  block: {
+    /** Expected step type: a PUT with another name would convert the step */
+    name: string;
+    text?: string;
+    /** Replaces the whole source, so it must include the fields to keep */
+    source?: Record<string, unknown>;
+    feedback_correct?: string;
+    feedback_wrong?: string;
+  };
+}
+
+function withChanges(
+  current: object,
+  fields: readonly string[],
+  changes: object,
+): Record<string, unknown> {
+  const before = current as Record<string, unknown>;
+  const changed = changes as Record<string, unknown>;
+  return Object.fromEntries(
+    fields.map((field) => [field, changed[field] ?? before[field]]),
+  );
+}
+
+/** Keeps everything that is not in `changes`: PUT resets omitted fields */
 export async function updateStepSource(
   accessToken: string,
-  stepId: number,
-  stepSource: Record<string, unknown>,
+  current: RawStepSource,
+  { block, ...changes }: StepSourceChanges,
 ): Promise<StepSource> {
-  return (await request<StepSource>(
-    `${STEP_SOURCES_URL}/${stepId}`,
+  assertBlockName(current, block.name, `a '${block.name}' step`);
+
+  const updated = await request<RawStepSource>(
+    `${STEP_SOURCES_URL}/${current.id}`,
     accessToken,
-    { method: 'PUT', body: stepSource },
-  ))!;
+    {
+      method: 'PUT',
+      body: {
+        ...withChanges(current, STEP_WRITABLE_FIELDS, changes),
+        block: withChanges(current.block, BLOCK_WRITABLE_FIELDS, block),
+      },
+    },
+  );
+  if (!updated) {
+    throw new Error(`Stepik returned no step ${current.id} after the update`);
+  }
+
+  const unchanged = (fields: readonly string[], changed: object) =>
+    fields.filter(
+      (field) => (changed as Record<string, unknown>)[field] === undefined,
+    );
+  assertNothingLost(
+    { ...current.block, ...current },
+    { ...updated.block, ...updated },
+    [
+      ...unchanged(STEP_WRITABLE_FIELDS, changes),
+      ...unchanged(BLOCK_WRITABLE_FIELDS, block),
+    ],
+  );
+  return updated;
 }

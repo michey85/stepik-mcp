@@ -72,14 +72,14 @@ export async function updateHtmlCssStep(
   const current = await fetchStepSource(accessToken, params.stepId);
   const { source } = current.block;
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
-    cost: params.points ?? current.cost,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
+    cost: params.points,
     block: {
       name: 'html',
-      text: params.question ?? current.block.text,
+      text: params.question,
       source: {
+        ...source,
         html_template: params.htmlTemplate ?? source.html_template,
         css_template: params.cssTemplate ?? source.css_template,
         checklist: params.checklist ?? source.checklist,

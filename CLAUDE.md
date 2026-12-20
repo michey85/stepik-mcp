@@ -24,3 +24,4 @@ https://github.com/StepicOrg/Stepik-API - examples
 ## Conventions
 
 - `getAccessToken()` caches the token in memory for 10 minutes; after that it does a real OAuth request. Still, in any function that makes several Stepik requests (pagination loops, batch fetches), call it once up front and pass the token down to the per-request helpers; never call it inside the loop.
+- Stepik's PUT replaces the whole object: writable fields missing from the request are reset to defaults. Update courses only through `updateCourse()` (`src/services/courses.ts`), and sections, units and lessons through `putFullObject()` (`src/services/fullUpdate.ts`), steps through `updateStepSource()` (`src/services/stepSources/client.ts`).

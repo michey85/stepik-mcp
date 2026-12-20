@@ -80,14 +80,14 @@ export async function updateChoiceStep(
   const current = await fetchStepSource(accessToken, params.stepId);
   const { source } = current.block;
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
-    cost: params.points ?? current.cost,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
+    cost: params.points,
     block: {
       name: 'choice',
-      text: params.question ?? current.block.text,
+      text: params.question,
       source: {
+        ...source,
         options: params.options
           ? buildChoiceOptions(params.options)
           : source.options,
@@ -102,9 +102,8 @@ export async function updateChoiceStep(
         is_options_feedback:
           params.isOptionsFeedback ?? source.is_options_feedback,
       },
-      feedback_correct:
-        params.feedbackCorrect ?? current.block.feedback_correct,
-      feedback_wrong: params.feedbackWrong ?? current.block.feedback_wrong,
+      feedback_correct: params.feedbackCorrect,
+      feedback_wrong: params.feedbackWrong,
     },
   });
 }

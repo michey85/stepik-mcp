@@ -1,5 +1,5 @@
 import { getAccessToken } from './auth.js';
-import { putFullObject } from './fullUpdate.js';
+import { putFullObject, type Updated } from './fullUpdate.js';
 import { fetchAllByIds } from './stepikApi.js';
 
 const UNITS_URL = 'https://stepik.org/api/units';
@@ -97,8 +97,12 @@ const UNIT_WRITABLE_FIELDS = [
   'grading_policy_source',
 ] as const;
 
-export async function updateUnit(params: UpdateUnitParams): Promise<Unit> {
+export async function updateUnit(
+  params: UpdateUnitParams,
+): Promise<Updated<Unit>> {
   const current = await fetchUnit(params.unitId);
+  const isMoved =
+    params.sectionId !== undefined && params.sectionId !== current.section;
 
   return putFullObject<Unit>({
     url: `${UNITS_URL}/${params.unitId}`,
@@ -112,5 +116,7 @@ export async function updateUnit(params: UpdateUnitParams): Promise<Unit> {
       lesson: params.lessonId,
       position: params.position,
     },
+    // The old position may not exist in the new section
+    recalculatedFields: isMoved ? ['position'] : [],
   });
 }

@@ -1,5 +1,5 @@
 import { getAccessToken } from './auth.js';
-import { putFullObject } from './fullUpdate.js';
+import { putFullObject, type Updated } from './fullUpdate.js';
 import { fetchAllByIds } from './stepikApi.js';
 
 const SECTIONS_URL = 'https://stepik.org/api/sections';
@@ -125,7 +125,7 @@ const SECTION_WRITABLE_FIELDS = [
 
 export async function updateSection(
   params: UpdateSectionParams,
-): Promise<Section> {
+): Promise<Updated<Section>> {
   const current = await fetchSection(params.sectionId);
 
   return putFullObject<Section>({

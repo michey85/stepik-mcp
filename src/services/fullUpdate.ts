@@ -1,3 +1,10 @@
+export interface UpdateWarning {
+  /** Set when the update was saved, but fields that were only resent differ */
+  updateWarning?: string;
+}
+
+export type Updated<T> = T & UpdateWarning;
+
 /**
  * Stepik's PUT replaces the whole object: writable fields missing from the
  * request are reset to their defaults. So every update has to send all writable
@@ -15,6 +22,8 @@ export interface FullUpdateParams {
   writableFields: readonly string[];
   /** Fields to change, by API name; undefined means "keep the current value" */
   changes: Record<string, unknown>;
+  /** Unchanged fields that Stepik may legitimately recalculate on this update */
+  recalculatedFields?: readonly string[];
 }
 
 export async function putFullObject<T extends object>({
@@ -25,7 +34,8 @@ export async function putFullObject<T extends object>({
   current,
   writableFields,
   changes,
-}: FullUpdateParams): Promise<T> {
+  recalculatedFields = [],
+}: FullUpdateParams): Promise<Updated<T>> {
   const before = current as Record<string, unknown>;
   const body: Record<string, unknown> = {};
   for (const field of writableFields) {
@@ -55,36 +65,46 @@ export async function putFullObject<T extends object>({
     throw new Error(`Stepik returned no ${requestKey} after the update`);
   }
 
-  assertNothingLost(
+  const updateWarning = describeUnexpectedChanges(
     before,
     updated as Record<string, unknown>,
-    writableFields.filter((field) => changes[field] === undefined),
+    writableFields.filter(
+      (field) =>
+        changes[field] === undefined && !recalculatedFields.includes(field),
+    ),
   );
-  return updated;
+  return { ...updated, updateWarning };
 }
 
-/** Throws with the previous values if any of `fields` differ after an update */
-export function assertNothingLost(
+/**
+ * Describes which of `fields` differ after an update, with their previous values.
+ * Not an error: the update is already saved, and Stepik may just have
+ * reformatted a value, so throwing would invite a retry of a successful change.
+ */
+export function describeUnexpectedChanges(
   before: Record<string, unknown>,
   after: Record<string, unknown>,
   fields: string[],
-): void {
-  const lost = fields.filter(
+): string | undefined {
+  const changed = fields.filter(
     (field) =>
       field in before && comparable(before[field]) !== comparable(after[field]),
   );
-  if (lost.length === 0) return;
+  if (changed.length === 0) return undefined;
 
-  const details = lost
+  const details = changed
     .map((field) =>
       field.startsWith('lti_')
         ? `${field} (value hidden)`
         : `${field}: ${comparable(before[field])} → ${comparable(after[field])}`,
     )
     .join('\n');
-  throw new Error(
-    `The update was saved, but Stepik also changed fields that should have stayed the same. Previous → current values:\n${details}`,
-  );
+  return `The update was saved, but Stepik also changed fields that should have stayed the same. Previous → current values:\n${details}`;
+}
+
+/** Text to append to a tool's success message; empty if there is no warning */
+export function warningNote({ updateWarning }: UpdateWarning): string {
+  return updateWarning ? `\n\nWarning: ${updateWarning}` : '';
 }
 
 function comparable(value: unknown): string {

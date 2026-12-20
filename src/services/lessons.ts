@@ -1,5 +1,5 @@
 import { getAccessToken } from './auth.js';
-import { putFullObject } from './fullUpdate.js';
+import { putFullObject, type Updated } from './fullUpdate.js';
 import { toPlain } from '../helpers/html.js';
 import { fetchAllByIds } from './stepikApi.js';
 
@@ -132,7 +132,7 @@ const LESSON_WRITABLE_FIELDS = [
 
 export async function updateLesson(
   params: UpdateLessonParams,
-): Promise<Lesson> {
+): Promise<Updated<Lesson>> {
   const current = await getLesson(params.lessonId);
 
   return putFullObject<Lesson>({

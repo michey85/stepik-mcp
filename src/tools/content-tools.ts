@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import { getLessonContent, getStepContent } from '../services/lessons.js';
 import {
   getCourse,
@@ -79,7 +80,7 @@ export default function registerContentTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Course ${course.id} ("${course.title}") updated.`,
+            text: `Course ${course.id} ("${course.title}") updated.${warningNote(course)}`,
             type: 'text',
           },
         ],
@@ -108,7 +109,9 @@ export default function registerContentTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Course ${course.id} ("${course.title}") price updated: ${previousPrice ?? '(none)'} → ${course.price} ${course.currency_code ?? ''}`.trim(),
+            text:
+              `Course ${course.id} ("${course.title}") price updated: ${previousPrice ?? '(none)'} → ${course.price} ${course.currency_code ?? ''}`.trim() +
+              warningNote(course),
             type: 'text',
           },
         ],

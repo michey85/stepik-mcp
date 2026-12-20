@@ -1,5 +1,5 @@
 import { getAccessToken } from './auth.js';
-import { putFullObject } from './fullUpdate.js';
+import { putFullObject, warningNote, type Updated } from './fullUpdate.js';
 
 const COURSES_URL = 'https://stepik.org/api/courses';
 
@@ -114,7 +114,7 @@ export async function updateCourse(
   current: Course,
   changes: CourseChanges,
   accessToken: string,
-): Promise<Course> {
+): Promise<Updated<Course>> {
   return putFullObject<Course>({
     url: `${COURSES_URL}/${current.id}`,
     accessToken,
@@ -136,14 +136,14 @@ export interface UpdateCourseDescriptionParams {
 export async function updateCourseDescription(
   courseId: number,
   params: UpdateCourseDescriptionParams,
-): Promise<Course> {
+): Promise<Updated<Course>> {
   const accessToken = await getAccessToken();
   const course = await fetchCourse(courseId, accessToken);
   return updateCourse(course, { ...params }, accessToken);
 }
 
 export interface CoursePriceUpdate {
-  course: Course;
+  course: Updated<Course>;
   previousPrice: string | null;
 }
 
@@ -165,7 +165,7 @@ export async function updateCoursePrice(
   const updated = await updateCourse(course, { price: newPrice }, accessToken);
   if (Number(updated.price) !== Number(newPrice)) {
     throw new Error(
-      `Stepik did not apply the new price: course ${courseId} still costs ${updated.price}`,
+      `Stepik did not apply the new price: course ${courseId} still costs ${updated.price}${warningNote(updated)}`,
     );
   }
   return { course: updated, previousPrice: course.price };

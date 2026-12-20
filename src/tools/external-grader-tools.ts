@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   createExternalGraderStep,
   updateExternalGraderStep,
@@ -118,7 +119,7 @@ export default function registerExternalGraderTools(server: McpServer) {
       return {
         content: [
           {
-            text: `External grader step ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `External grader step ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],

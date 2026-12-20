@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import { createLesson, updateLesson } from '../services/lessons.js';
 import { createSection, updateSection } from '../services/sections.js';
 import { createUnit, updateUnit } from '../services/units.js';
@@ -97,7 +98,7 @@ export default function registerCourseStructureTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Lesson ${lesson.id} updated: "${lesson.title}"`,
+            text: `Lesson ${lesson.id} updated: "${lesson.title}"${warningNote(lesson)}`,
             type: 'text',
           },
         ],
@@ -162,7 +163,7 @@ export default function registerCourseStructureTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Section ${section.id} updated: "${section.title}" (position ${section.position})`,
+            text: `Section ${section.id} updated: "${section.title}" (position ${section.position})${warningNote(section)}`,
             type: 'text',
           },
         ],
@@ -218,7 +219,7 @@ export default function registerCourseStructureTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Unit ${unit.id} updated: lesson ${unit.lesson} in section ${unit.section} at position ${unit.position}`,
+            text: `Unit ${unit.id} updated: lesson ${unit.lesson} in section ${unit.section} at position ${unit.position}${warningNote(unit)}`,
             type: 'text',
           },
         ],

@@ -1,8 +1,11 @@
-import { assertNothingLost } from '../fullUpdate.js';
+import {
+  describeUnexpectedChanges,
+  type UpdateWarning,
+} from '../fullUpdate.js';
 
 const STEP_SOURCES_URL = 'https://stepik.org/api/step-sources';
 
-export interface StepSource {
+export interface StepSource extends UpdateWarning {
   id: number;
   lesson: number;
   position: number;
@@ -175,7 +178,7 @@ export async function updateStepSource(
     fields.filter(
       (field) => (changed as Record<string, unknown>)[field] === undefined,
     );
-  assertNothingLost(
+  const updateWarning = describeUnexpectedChanges(
     { ...current.block, ...current },
     { ...updated.block, ...updated },
     [
@@ -183,5 +186,5 @@ export async function updateStepSource(
       ...unchanged(BLOCK_WRITABLE_FIELDS, block),
     ],
   );
-  return updated;
+  return { ...updated, updateWarning };
 }

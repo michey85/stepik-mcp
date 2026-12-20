@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   createTextStep,
   updateTextStep,
@@ -49,7 +50,7 @@ export default function registerTextTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Text step ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `Text step ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],

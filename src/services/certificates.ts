@@ -1,5 +1,6 @@
 import { getAccessToken } from './auth.js';
 import { fetchCourse, updateCourse } from './courses.js';
+import type { Updated } from './fullUpdate.js';
 
 const PROGRESSES_URL = 'https://stepik.org/api/progresses';
 
@@ -63,7 +64,7 @@ export interface UpdateCertificatePointsParams {
 export async function updateCertificatePoints(
   courseId: number,
   params: UpdateCertificatePointsParams = {},
-): Promise<CertificatePoints> {
+): Promise<Updated<CertificatePoints>> {
   const accessToken = await getAccessToken();
   const course = await fetchCourse(courseId, accessToken);
   const maxPoints = await fetchMaxPoints(course.last_step, accessToken);
@@ -71,7 +72,7 @@ export async function updateCertificatePoints(
   const distinctionThreshold = params.distinctionThreshold ?? maxPoints - 3;
   const regularThreshold = params.regularThreshold ?? maxPoints - 10;
 
-  await updateCourse(
+  const { updateWarning } = await updateCourse(
     course,
     {
       certificate_regular_threshold: regularThreshold,
@@ -80,5 +81,5 @@ export async function updateCertificatePoints(
     accessToken,
   );
 
-  return { regularThreshold, distinctionThreshold, maxPoints };
+  return { regularThreshold, distinctionThreshold, maxPoints, updateWarning };
 }

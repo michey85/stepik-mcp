@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   createChoiceStep,
   updateChoiceStep,
@@ -160,7 +161,7 @@ export default function registerQuizTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Quiz step ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `Quiz step ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],

@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   createTableStep,
   updateTableStep,
@@ -162,7 +163,7 @@ export default function registerTableTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Table step ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `Table step ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],

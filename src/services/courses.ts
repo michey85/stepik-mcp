@@ -126,6 +126,12 @@ export async function updateCoursePrice(
       course: {
         title: course.title,
         language: course.language,
+        // Resent unchanged so that the PUT cannot reset them
+        description: course.description,
+        summary: course.summary,
+        requirements: course.requirements,
+        workload: course.workload,
+        currency_code: course.currency_code,
         is_paid: true,
         price: price.toFixed(2),
       },

@@ -207,17 +207,15 @@ export async function updateTableStep(
     params.isAlwaysCorrect !== undefined;
   if (touchesGrid) validateTableSource(source);
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
-    cost: params.points ?? current.cost,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
+    cost: params.points,
     block: {
       name: 'table',
-      text: params.question ?? current.block.text,
-      source,
-      feedback_correct:
-        params.feedbackCorrect ?? current.block.feedback_correct,
-      feedback_wrong: params.feedbackWrong ?? current.block.feedback_wrong,
+      text: params.question,
+      source: { ...source },
+      feedback_correct: params.feedbackCorrect,
+      feedback_wrong: params.feedbackWrong,
     },
   });
 }

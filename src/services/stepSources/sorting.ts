@@ -59,13 +59,12 @@ export async function updateSortingStep(
   assertBlockName(current, 'sorting', 'a sorting step');
   const { source } = current.block;
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
-    cost: params.points ?? current.cost,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
+    cost: params.points,
     block: {
       name: 'sorting',
-      text: params.question ?? current.block.text,
+      text: params.question,
       source: {
         ...source,
         options: params.options
@@ -73,9 +72,8 @@ export async function updateSortingStep(
           : source.options,
         is_html_enabled: params.isHtmlEnabled ?? source.is_html_enabled,
       },
-      feedback_correct:
-        params.feedbackCorrect ?? current.block.feedback_correct,
-      feedback_wrong: params.feedbackWrong ?? current.block.feedback_wrong,
+      feedback_correct: params.feedbackCorrect,
+      feedback_wrong: params.feedbackWrong,
     },
   });
 }

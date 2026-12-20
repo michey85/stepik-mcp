@@ -99,22 +99,20 @@ export async function updateMatchingStep(
   assertBlockName(current, 'matching', 'a matching step');
   const { source } = current.block;
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
-    cost: params.points ?? current.cost,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
+    cost: params.points,
     block: {
       name: 'matching',
-      text: params.question ?? current.block.text,
+      text: params.question,
       source: {
         ...source,
         pairs: params.pairs ?? source.pairs,
         preserve_firsts_order:
           params.preserveFirstsOrder ?? source.preserve_firsts_order ?? true,
       },
-      feedback_correct:
-        params.feedbackCorrect ?? current.block.feedback_correct,
-      feedback_wrong: params.feedbackWrong ?? current.block.feedback_wrong,
+      feedback_correct: params.feedbackCorrect,
+      feedback_wrong: params.feedbackWrong,
     },
   });
 }

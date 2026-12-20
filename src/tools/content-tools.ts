@@ -1,7 +1,12 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import { getLessonContent, getStepContent } from '../services/lessons.js';
-import { getCourse, updateCourseDescription } from '../services/courses.js';
+import {
+  getCourse,
+  updateCourseDescription,
+  updateCoursePrice,
+} from '../services/courses.js';
 import { loadCourses } from '../constants/courses.js';
 
 export default function registerContentTools(server: McpServer) {
@@ -75,7 +80,38 @@ export default function registerContentTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Course ${course.id} ("${course.title}") updated.`,
+            text: `Course ${course.id} ("${course.title}") updated.${warningNote(course)}`,
+            type: 'text',
+          },
+        ],
+      };
+    },
+  );
+
+  server.registerTool(
+    'updateCoursePrice',
+    {
+      description:
+        "Change the price of a paid Stepik course. Takes effect immediately for buyers. The price is in the course's current currency; free courses are rejected.",
+      inputSchema: {
+        courseId: z.number().describe('The ID of the course'),
+        price: z
+          .number()
+          .min(1)
+          .describe("New full price in the course's currency, e.g. 1990"),
+      },
+    },
+    async ({ courseId, price }) => {
+      const { course, previousPrice } = await updateCoursePrice(
+        courseId,
+        price,
+      );
+      return {
+        content: [
+          {
+            text:
+              `Course ${course.id} ("${course.title}") price updated: ${previousPrice ?? '(none)'} → ${course.price} ${course.currency_code ?? ''}`.trim() +
+              warningNote(course),
             type: 'text',
           },
         ],

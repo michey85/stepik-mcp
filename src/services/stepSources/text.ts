@@ -39,12 +39,11 @@ export async function updateTextStep(
   const accessToken = await getAccessToken();
   const current = await fetchStepSource(accessToken, params.stepId);
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
     block: {
       name: 'text',
-      text: params.text ?? current.block.text,
+      text: params.text,
     },
   });
 }

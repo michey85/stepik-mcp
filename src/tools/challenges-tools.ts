@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   createCodeStep,
   updateCodeStep,
@@ -136,7 +137,7 @@ export default function registerChallengesTools(server: McpServer) {
       return {
         content: [
           {
-            text: `HTML/CSS task ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `HTML/CSS task ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],
@@ -348,7 +349,7 @@ export default function registerChallengesTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Programming task ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `Programming task ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],

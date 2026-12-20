@@ -81,14 +81,14 @@ export async function updateFillBlanksStep(
   const current = await fetchStepSource(accessToken, params.stepId);
   const { source } = current.block;
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
-    cost: params.points ?? current.cost,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
+    cost: params.points,
     block: {
       name: 'fill-blanks',
-      text: params.question ?? current.block.text,
+      text: params.question,
       source: {
+        ...source,
         components: params.components
           ? buildFillBlanksComponents(params.components)
           : source.components,

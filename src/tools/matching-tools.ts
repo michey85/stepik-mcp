@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   createMatchingStep,
   updateMatchingStep,
@@ -142,7 +143,7 @@ export default function registerMatchingTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Matching step ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `Matching step ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],

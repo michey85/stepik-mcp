@@ -97,13 +97,12 @@ export async function updateExternalGraderStep(
         ? { template: params.template ?? template ?? '' }
         : { files };
 
-  return updateStepSource(accessToken, params.stepId, {
-    lesson: current.lesson,
-    position: params.position ?? current.position,
-    cost: params.points ?? current.cost,
+  return updateStepSource(accessToken, current, {
+    position: params.position,
+    cost: params.points,
     block: {
       name: 'external-grader',
-      text: params.question ?? current.block.text,
+      text: params.question,
       source: {
         ...currentSource,
         queue_name: params.queueName ?? currentSource.queue_name,

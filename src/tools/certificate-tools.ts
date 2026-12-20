@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   getCertificatePoints,
   updateCertificatePoints,
@@ -57,7 +58,7 @@ export default function registerCertificateTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Updated. Max points: ${points.maxPoints}. Regular certificate threshold: ${points.regularThreshold}. Distinction certificate threshold: ${points.distinctionThreshold}.`,
+            text: `Updated. Max points: ${points.maxPoints}. Regular certificate threshold: ${points.regularThreshold}. Distinction certificate threshold: ${points.distinctionThreshold}.${warningNote(points)}`,
             type: 'text',
           },
         ],

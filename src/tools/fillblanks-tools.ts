@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp';
 import { z } from 'zod';
+import { warningNote } from '../services/fullUpdate.js';
 import {
   createFillBlanksStep,
   updateFillBlanksStep,
@@ -166,7 +167,7 @@ export default function registerFillBlanksTools(server: McpServer) {
       return {
         content: [
           {
-            text: `Fill-in-the-blanks step ${step.id} updated (position ${step.position} in lesson ${step.lesson})`,
+            text: `Fill-in-the-blanks step ${step.id} updated (position ${step.position} in lesson ${step.lesson})${warningNote(step)}`,
             type: 'text',
           },
         ],

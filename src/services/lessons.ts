@@ -1,4 +1,5 @@
 import { getAccessToken } from './auth.js';
+import { putFullObject, type Updated } from './fullUpdate.js';
 import { toPlain } from '../helpers/html.js';
 import { fetchAllByIds } from './stepikApi.js';
 
@@ -116,36 +117,37 @@ export async function createLesson(
   return data.lessons[0];
 }
 
+/** WriteLessonSerializer in the API docs */
+const LESSON_WRITABLE_FIELDS = [
+  'title',
+  'language',
+  'is_public',
+  'is_comments_enabled',
+  'cover_url',
+  'owner',
+  'lti_consumer_key',
+  'lti_secret_key',
+  'lti_private_profile',
+] as const;
+
 export async function updateLesson(
   params: UpdateLessonParams,
-): Promise<Lesson> {
+): Promise<Updated<Lesson>> {
   const current = await getLesson(params.lessonId);
-  const accessToken = await getAccessToken();
 
-  const response = await fetch(`${LESSONS_URL}/${params.lessonId}`, {
-    method: 'PUT',
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
+  return putFullObject<Lesson>({
+    url: `${LESSONS_URL}/${params.lessonId}`,
+    accessToken: await getAccessToken(),
+    requestKey: 'lesson',
+    responseKey: 'lessons',
+    current,
+    writableFields: LESSON_WRITABLE_FIELDS,
+    changes: {
+      title: params.title,
+      language: params.language,
+      is_public: params.isPublic,
     },
-    body: JSON.stringify({
-      lesson: {
-        title: params.title ?? current.title,
-        language: params.language ?? current.language,
-        is_public: params.isPublic ?? current.is_public,
-      },
-    }),
   });
-
-  if (!response.ok) {
-    throw new Error(
-      `HTTP error! status: ${response.status} ${await response.text()}`,
-    );
-  }
-
-  const data: LessonsResponse = await response.json();
-  return data.lessons[0];
 }
 
 export async function getSteps(stepIds: number[]): Promise<Step[]> {
